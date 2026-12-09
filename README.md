@@ -1,233 +1,78 @@
-# 🏨 Hotel API
+# Hotel API
 
-API REST para gerenciamento de **hotéis, quartos, hóspedes e reservas**.  
-Desenvolvida em **Spring Boot**, com **PostgreSQL** como banco de dados e documentação automática via **Swagger/OpenAPI**.
+API REST para gestão de hotéis: cadastro de hotéis, quartos e hóspedes e criação de reservas com validação de período. Feita com Spring Boot, JPA e PostgreSQL, com documentação interativa no Swagger.
 
----
+## Funcionalidades
 
-## 📌 Visão Geral
+- CRUD de hotéis, com busca por cidade e por categoria
+- Cadastro de quartos por hotel, com status (novos quartos começam como `DISPONIVEL`)
+- Cadastro e consulta de hóspedes por CPF
+- Criação de reservas com validação das datas: entrada e saída obrigatórias, saída depois da entrada e nada no passado
+- Cancelamento de reservas
+- Datas de criação e atualização do hotel preenchidas pela auditoria do JPA
+- Erros padronizados em JSON: `400` para dados inválidos, `404` para registros inexistentes e `409` para conflitos
 
-O sistema tem como objetivo gerenciar uma rede de hotéis, permitindo:
+## Tecnologias
 
-- Cadastro, atualização e remoção de **hotéis**
-- Gerenciamento de **quartos** e controle de status
-- Criação e cancelamento de **reservas**
-- Cadastro e consulta de **hóspedes**
-- Consultas de hotéis por **cidade** e **categoria**
+Java 17, Spring Boot 4, Spring Data JPA, Bean Validation, PostgreSQL, springdoc-openapi, Lombok e Gradle.
 
-A API segue os princípios REST, utilizando boas práticas de arquitetura, validação de dados e tratamento de erros.
+## Rodando localmente
 
+Pré-requisitos: Java 17 e PostgreSQL com um banco chamado `hotel_db`.
 
----
-
-## Índice
-
-1. [Descrição do Projeto](#descrição-do-projeto)  
-2. [Tecnologias Utilizadas](#tecnologias-utilizadas)  
-3. [Configuração do Banco de Dados](#configuração-do-banco-de-dados)  
-4. [Modelos de Dados](#modelos-de-dados)  
-5. [Endpoints Disponíveis](#endpoints-disponíveis)  
-6. [Como Rodar a Aplicação](#como-rodar-a-aplicação)  
-7. [Exemplos de Requisição](#exemplos-de-requisição)  
-8. [Tratamento de Erros](#tratamento-de-erros)  
-9. [Status do Projeto](#status-do-projeto)
-
----
-
-## Tecnologias Utilizadas
-
-- **Java 17**  
-- **Spring Boot 4.0.2**  
-- **Spring Data JPA**  
-- **Spring Validation**  
-- **PostgreSQL**  
-- **Lombok**  
-- **Springdoc OpenAPI (Swagger)**  
-- **Testes:** Framework de testes do Spring Boot (`spring-boot-starter-data-jpa-test`, `spring-boot-starter-webmvc-test`, etc.)
-
-> ⚠️ O projeto utiliza os starters de teste do Spring Boot, que incluem suporte ao JUnit Platform, mas não há testes implementados ainda.
-
----
-
-## Configuração do Banco de Dados
-
-Configuração no `application.properties`:
-
-```properties
-spring.datasource.url=jdbc:postgresql://localhost:5432/hotel_db
-spring.datasource.username=postgres
-spring.datasource.password=1533
-spring.datasource.driver-class-name=org.postgresql.Driver
-
-spring.jpa.hibernate.ddl-auto=update
-spring.jpa.show-sql=true
-spring.jpa.properties.hibernate.dialect=org.hibernate.dialect.PostgreSQLDialect
-spring.jpa.open-in-view=false
-
-server.port=8080
-```
-
-> Certifique-se de criar o banco `hotel_db` no PostgreSQL antes de executar a aplicação.
-
----
-
-## Modelos de Dados
-
-As seguintes entidades estão definidas no projeto:  
-
-- **Hotel** → informações do hotel, endereço, contatos e relacionamentos com funcionários, quartos e reservas.  
-- **Funcionario** → dados de funcionários, relacionados a um hotel.  
-- **Hospede** → dados de hóspedes, incluindo endereço completo.  
-- **Quarto** → detalhes do quarto, preço e status, relacionado a um hotel.  
-- **Reserva** → informações de reservas, vinculadas a hóspedes, funcionários e hotel.  
-- **Pagamento** → controle de pagamentos, associado a reservas.  
-- **ReservaQuarto** → tabela de associação entre reservas e quartos (muitos-para-muitos).
-
-> Apenas a entidade **Hotel** possui serviço (`HotelService`) e controller implementados.
-
----
-
-## Endpoints Disponíveis
-
-### Hotéis (`/hoteis`)
-
-| Método | Endpoint | Descrição | Status |
-|--------|----------|-----------|--------|
-| POST | `/hoteis` | Cadastrar um hotel | 201 |
-| GET | `/hoteis` | Listar todos os hotéis | 200 |
-| GET | `/hoteis/{id}` | Buscar hotel por ID | 200 / 404 |
-| GET | `/hoteis/cidade/{cidade}` | Buscar hotéis por cidade | 200 |
-| GET | `/hoteis/categoria/{categoria}` | Buscar hotéis por categoria | 200 |
-| PUT | `/hoteis/{id}` | Atualizar hotel | 200 / 404 |
-| DELETE | `/hoteis/{id}` | Remover hotel | 204 / 404 |
-
-
-### Quartos (/api/quartos)
-
-| Método | Endpoint                       | Descrição                  |
-| ------ | ------------------------------ | -------------------------- |
-| GET    | `/api/quartos/hotel/{hotelId}` | Listar quartos de um hotel |
-| POST   | `/api/quartos/hotel/{hotelId}` | Adicionar quarto ao hotel  |
-| PATCH  | `/api/quartos/{id}/status`     | Alterar status do quarto   |
-
-
-### Reservas (/reservas)
-
-| Método | Endpoint                  | Descrição          |
-| ------ | ------------------------- | ------------------ |
-| POST   | `/reservas`               | Criar nova reserva |
-| PATCH  | `/reservas/{id}/cancelar` | Cancelar reserva   |
-
-
-
-### Hospedes (/api/hospedes)
-
-| Método | Endpoint              | Descrição                |
-| ------ | --------------------- | ------------------------ |
-| GET    | `/api/hospedes`       | Listar todos os hóspedes |
-| POST   | `/api/hospedes`       | Cadastrar hóspede        |
-| GET    | `/api/hospedes/{cpf}` | Buscar hóspede por CPF   |
-
----
-
-
-## Como Rodar a Aplicação
-
-1. Clonar o repositório:
-
-```bash
-git clone <URL_DO_REPOSITORIO>
+```powershell
+git clone https://github.com/vsalescode/hotel-api.git
 cd hotel-api
+.\gradlew.bat bootRun
 ```
 
-2. Configurar o banco `PostgreSQL` e atualizar `application.properties`.  
+Ajuste usuário e senha do banco em `src/main/resources/application.properties`. As tabelas são criadas pelo Hibernate (`ddl-auto=update`). A API sobe na porta `8080` e a documentação fica em `http://localhost:8080/swagger-ui.html`.
 
-3. Compilar e rodar com Gradle:
+## Uso
 
-```bash
-./gradlew bootRun
-```
+| Método | Rota | Descrição |
+|---|---|---|
+| `POST` | `/hoteis` | Cadastra um hotel |
+| `GET` | `/hoteis` | Lista os hotéis |
+| `GET` | `/hoteis/{id}` | Busca um hotel |
+| `GET` | `/hoteis/cidade/{cidade}` | Lista hotéis de uma cidade |
+| `GET` | `/hoteis/categoria/{categoria}` | Lista hotéis de uma categoria |
+| `PUT` | `/hoteis/{id}` | Atualiza um hotel |
+| `DELETE` | `/hoteis/{id}` | Remove um hotel |
+| `POST` | `/api/quartos/hotel/{hotelId}` | Cadastra um quarto no hotel |
+| `GET` | `/api/quartos/hotel/{hotelId}` | Lista os quartos do hotel |
+| `PATCH` | `/api/quartos/{id}/status` | Altera o status do quarto |
+| `POST` | `/api/hospedes` | Cadastra um hóspede |
+| `GET` | `/api/hospedes` | Lista os hóspedes |
+| `GET` | `/api/hospedes/{cpf}` | Busca um hóspede pelo CPF |
+| `POST` | `/reservas` | Cria uma reserva confirmada |
+| `PATCH` | `/reservas/{id}/cancelar` | Cancela uma reserva |
 
-4. A API estará disponível em `http://localhost:8080`.  
+Exemplo de cadastro de hotel:
 
-5. A documentação Swagger estará disponível em:  
-```
-http://localhost:8080/swagger-ui.html
-```
-
----
-
-## Exemplos de Requisição
-
-**Criar hotel**
-
-```http
-POST /hoteis
-Content-Type: application/json
-
-{
-  "nome": "Hotel Lux",
-  "categoria": "Luxo",
-  "telefone": "85 99999-0000",
-  "email": "contato@hotellux.com",
-  "rua": "Rua das Flores",
-  "numero": "123",
-  "bairro": "Centro",
+```powershell
+Invoke-RestMethod -Method Post http://localhost:8080/hoteis -ContentType 'application/json' -Body '{
+  "nome": "Hotel Beira Mar",
+  "categoria": "4 estrelas",
+  "email": "contato@beiramar.com",
   "cidade": "Fortaleza",
   "estado": "CE"
-}
+}'
 ```
 
-**Resposta:**
+## Testes
 
-```json
-{
-  "id": 1,
-  "nome": "Hotel Lux",
-  "categoria": "Luxo",
-  "telefone": "85 99999-0000",
-  "email": "contato@hotellux.com",
-  "rua": "Rua das Flores",
-  "numero": "123",
-  "bairro": "Centro",
-  "cidade": "Fortaleza",
-  "estado": "CE",
-  "createdAt": "2026-02-10T00:00:00",
-  "updatedAt": "2026-02-10T00:00:00"
-}
-```
+O projeto tem apenas o teste de carregamento do contexto do Spring, que precisa de um PostgreSQL local.
 
----
+## Decisões de projeto
 
-## Tratamento de Erros
+- **Regras de reserva no serviço:** a validação do período fica em `ReservaService`, dentro de uma transação, e não no controller.
+- **Tratamento global de erros:** um `@RestControllerAdvice` converte exceções em respostas com status, mensagem, caminho e horário.
+- **Fuso horário explícito:** JPA e Jackson usam `America/Fortaleza`, então as datas não mudam conforme a máquina que roda a API.
 
-Formato padrão para erros:
+## Limitações e próximos passos
 
-```json
-{
-  "dataHora": "2026-02-10T00:00:00",
-  "status": 404,
-  "erro": "Recurso não encontrado",
-  "mensagem": "Hotel não encontrado com id: 10",
-  "caminho": "/hoteis/10"
-}
-```
-
-- `404` → recurso não encontrado  
-- `400` → dados inválidos  
-- `409` → conflito de regra de negócio  
-- `500` → erro interno do servidor  
-
----
-
-## Status do Projeto
-
-- **Hotéis:** funcional ✅  
-- **Hospedes:** cadastro e consulta ✅ 
-- **Quartos:** funcional (cadastro e status) ✅  
-- **Reservas:** criação e cancelamento ✅
-- **Funcionários:** entidades criadas, controller não implementado ⚠️  
-- **Pagamentos:** entidades criadas, controller não implementado ⚠️  
-
-> O projeto está parcialmente funcional e em **fase de desenvolvimento inicial**.
-
+- Impedir reservas sobrepostas no mesmo quarto (o modelo `ReservaQuarto` já existe, mas ainda não é usado)
+- Endpoints para funcionários e pagamentos, que já têm entidade e repositório
+- Testes de integração e CI
+- Migrations com Flyway e credenciais por variáveis de ambiente
