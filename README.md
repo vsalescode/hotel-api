@@ -26,7 +26,7 @@ cd hotel-api
 .\gradlew.bat bootRun
 ```
 
-Ajuste usuário e senha do banco em `src/main/resources/application.properties`. As tabelas são criadas pelo Hibernate (`ddl-auto=update`). A API sobe na porta `8080` e a documentação fica em `http://localhost:8080/swagger-ui.html`.
+A conexão vem das variáveis `DB_URL`, `DB_USERNAME` e `DB_PASSWORD` (padrões: `jdbc:postgresql://localhost:5432/hotel_db`, `postgres` e `postgres`). Por exemplo, `$env:DB_PASSWORD = "sua-senha"` antes do `bootRun`. As tabelas são criadas pelo Hibernate (`ddl-auto=update`). A API sobe na porta `8080` e a documentação fica em `http://localhost:8080/swagger-ui.html`.
 
 ## Uso
 
@@ -75,4 +75,4 @@ O projeto tem apenas o teste de carregamento do contexto do Spring, que precisa 
 - Impedir reservas sobrepostas no mesmo quarto (o modelo `ReservaQuarto` já existe, mas ainda não é usado)
 - Endpoints para funcionários e pagamentos, que já têm entidade e repositório
 - Testes de integração e CI
-- Migrations com Flyway e credenciais por variáveis de ambiente
+- Migrations com Flyway
